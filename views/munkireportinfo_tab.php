@@ -5,6 +5,12 @@
 
 <script>
 $(document).on('appReady', function(){
+	// Client supplied values must be escaped before they are added as HTML
+	var escapeHtml = function(value){
+		return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+	};
+
 	$.getJSON(appUrl + '/module/munkireportinfo/get_data/' + serialNumber, function(data){
         // Check if we have data
         if(!data[0].version && data[0].version !== null && data[0].version !== 0){
@@ -36,11 +42,11 @@ $(document).on('appReady', function(){
 
                         // Format version
                         } else if(prop == "version"){
-                            rows = rows + '<tr><th style="min-width:180px;">'+i18n.t('munkireportinfo.'+prop)+'</th><td>'+mr.integerToVersion(d[prop])+'</td></tr>';
+                            rows = rows + '<tr><th style="min-width:180px;">'+i18n.t('munkireportinfo.'+prop)+'</th><td>'+escapeHtml(mr.integerToVersion(d[prop]))+'</td></tr>';
 
                         // Format log
                         } else if(prop == "log" || prop == "log_warning" || prop == "log_error"){
-                            rows = rows + '<tr><th>'+i18n.t('munkireportinfo.'+prop)+'</th><td>'+d[prop].replace(/\n/g, "<br>").replace(/\\/g, "")+'</td></tr>';
+                            rows = rows + '<tr><th>'+i18n.t('munkireportinfo.'+prop)+'</th><td>'+escapeHtml(d[prop].replace(/\\/g, "")).replace(/\n/g, "<br>")+'</td></tr>';
                             
                         // Format bytes
                         } else if(prop == "log_size" || prop == "warning_log_size" || prop == "error_log_size"){
@@ -48,7 +54,7 @@ $(document).on('appReady', function(){
 
                         // Else, build out rows from entries
                         } else {
-                            rows = rows + '<tr><th>'+i18n.t('munkireportinfo.'+prop)+'</th><td>'+d[prop]+'</td></tr>';
+                            rows = rows + '<tr><th>'+i18n.t('munkireportinfo.'+prop)+'</th><td>'+escapeHtml(d[prop])+'</td></tr>';
                         }
                     }
                 }

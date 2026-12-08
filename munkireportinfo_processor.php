@@ -53,6 +53,11 @@ class Munkireportinfo_processor extends Processor
             }
         }
 
+        // Do not store the client passphrase, only whether one is set
+        if ($infoData['passphrase'] !== null && $infoData['passphrase'] !== '') {
+            $infoData['passphrase'] = '********';
+        }
+
         // Save the data. Save the lemurs!
         Munkireportinfo_model::updateOrCreate(
             ['serial_number' => $this->serial_number],

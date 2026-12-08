@@ -149,12 +149,19 @@ class Munkireportinfo_controller extends Module_controller
      **/
     public function get_data($serial_number)
     {
-       jsonView(
-           Munkireportinfo_model::selectRaw('version, packageversion, packagefilename, installdate, python_version, python_path, baseurl, passphrase, start_time, end_time, upload_size, error_count, warning_count, log_warning, log_error, reportitems, log_size, warning_log_size, error_log_size, log')
+       $data = Munkireportinfo_model::selectRaw('version, packageversion, packagefilename, installdate, python_version, python_path, baseurl, passphrase, start_time, end_time, upload_size, error_count, warning_count, log_warning, log_error, reportitems, log_size, warning_log_size, error_log_size, log')
                ->where('munkireportinfo.serial_number', $serial_number)
                ->filter()
                ->get()
-               ->toArray()
-       );
+               ->toArray();
+
+       // Never return the client passphrase, only whether one is set
+       foreach ($data as $key => $row) {
+           if ($row['passphrase'] !== null && $row['passphrase'] !== '') {
+               $data[$key]['passphrase'] = '********';
+           }
+       }
+
+       jsonView($data);
     }
 } // END class Munkireportinfo_model
